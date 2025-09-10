@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" 
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  first_name    String
+  last_name     String
+  email         String   @unique
+  role          Role
+  password_hash String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  initiatives           Initiative[]
+  passwordResetTokens   PasswordResetToken[]
+}
+
+model Initiative {
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  creatorId    Int
+  creator      User     @relation(fields: [creatorId], references: [id])
+}
+
+model PasswordResetToken {
+  id         Int      @id @default(autoincrement())
+  token      String   @unique
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  inversionista
+  inversionista_premium
+  administrador
+  emprendedor
+  emprendedor_premium
+}
